@@ -1,0 +1,11 @@
+{
+  "name": "bloodlink-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BloodLink – AI-Driven Smart Blood Donor Matching & Emergency Response System",
+  "scripts": {
+    "build": "npm --prefix frontend run build",
+    "start": "node backend/src/server.js",
+    "dev": "node backend/src/server.js"
+  }
+}

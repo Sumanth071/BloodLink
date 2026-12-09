@@ -1,0 +1,11 @@
+{
+  "name": "bloodlink-backend",
+  "version": "1.0.0",
+  "description": "BloodLink AI-Driven Smart Blood Donor Matching & Emergency Response REST API",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  }
+}
