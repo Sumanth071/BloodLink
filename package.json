@@ -4,6 +4,7 @@
   "private": true,
   "description": "BloodLink – AI-Driven Smart Blood Donor Matching & Emergency Response System",
   "scripts": {
+    "setup": "npm --prefix frontend install && npm --prefix frontend run build",
     "build": "npm --prefix frontend run build",
     "start": "node backend/src/server.js",
     "dev": "node backend/src/server.js"

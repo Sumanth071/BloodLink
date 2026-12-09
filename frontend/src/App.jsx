@@ -287,7 +287,18 @@ export default function App() {
     try {
       await api.resetDemo();
       setSelectedReqId(null);
-      await refreshAll(user, null);
+      let activeUser = user;
+      try {
+        const me = await api.me();
+        activeUser = me.user;
+        setUser(activeUser);
+      } catch {
+        const demo = await api.demoLogin(user?.role || 'ADMIN');
+        setStoredToken(demo.token);
+        activeUser = demo.user;
+        setUser(activeUser);
+      }
+      await refreshAll(activeUser, null);
       showToast('Demo dataset reset to clean initial state.');
     } catch (err) {
       showToast(err.message, 'error');

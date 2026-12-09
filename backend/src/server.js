@@ -32,7 +32,16 @@ const MIME_TYPES = {
 };
 
 function serveStaticFrontend(reqPath, res) {
-  if (!fs.existsSync(frontendDistDir)) return false;
+  if (!fs.existsSync(frontendDistDir)) {
+    res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(
+      '<html><body style="font-family:sans-serif;padding:40px;background:#0b1120;color:#fff;">' +
+        '<h2>BloodLink UI bundle not built yet</h2>' +
+        '<p>Run <code>npm run setup</code> (or <code>npm run build</code>) and refresh this page.</p>' +
+        '</body></html>'
+    );
+    return true;
+  }
   const cleanPath = reqPath === '/' ? '/index.html' : reqPath.split('?')[0];
   let filePath = path.join(frontendDistDir, cleanPath);
   if (!filePath.startsWith(frontendDistDir)) return false;
@@ -437,6 +446,10 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { error: 'patientName, bloodGroup, and hospitalName are required.' });
       }
 
+      const safeUnits = Math.max(1, Number(unitsRequired) || 1);
+      const safeLat = latitude !== '' && Number.isFinite(Number(latitude)) ? Number(latitude) : 16.3547;
+      const safeLng = longitude !== '' && Number.isFinite(Number(longitude)) ? Number(longitude) : 81.0454;
+
       const reqRes = db
         .prepare(`
           INSERT INTO blood_requests (
@@ -449,12 +462,12 @@ const server = http.createServer(async (req, res) => {
           user.id,
           patientName,
           bloodGroup,
-          Number(unitsRequired),
+          safeUnits,
           urgency,
           hospitalName,
           locationName || hospitalName,
-          Number(latitude),
-          Number(longitude),
+          safeLat,
+          safeLng,
           contactPhone || user.phone,
           notes
         );
@@ -533,6 +546,9 @@ const server = http.createServer(async (req, res) => {
 
       const notif = db.prepare('SELECT * FROM match_notifications WHERE id = ?').get(notifId);
       if (!notif) return sendJson(res, 404, { error: 'Notification not found.' });
+      if (notif.status !== 'PENDING') {
+        return sendJson(res, 409, { error: `Notification already ${notif.status.toLowerCase()}.` });
+      }
 
       const donorProfile = db.prepare('SELECT * FROM donor_profiles WHERE id = ?').get(notif.donor_id);
       if (user.role === 'DONOR' && donorProfile.user_id !== user.id) {
