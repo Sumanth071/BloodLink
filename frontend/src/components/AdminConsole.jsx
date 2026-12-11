@@ -21,6 +21,8 @@ export default function AdminConsole({
   const [busyId, setBusyId] = useState(null);
 
   const escalatedRequests = requests.filter((r) => r.status === 'ESCALATED' || r.escalation?.status === 'OPEN');
+  const pendingVerifications = donations.filter((d) => d.status !== 'COMPLETED').length;
+  const completedCount = donations.filter((d) => d.status === 'COMPLETED').length;
 
   async function handleVerifyDonation(donationId) {
     setBusyId(`don-${donationId}`);
@@ -68,6 +70,34 @@ export default function AdminConsole({
 
   return (
     <div style={{ display: 'grid', gap: 20 }}>
+      {/* Admin Summary KPIs */}
+      <div className="grid-4">
+        <div className="card" style={{ padding: '15px 18px' }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: '#64748b' }}>OPEN ESCALATIONS</div>
+          <div style={{ fontSize: 24, fontWeight: 800, marginTop: 4, color: escalatedRequests.length > 0 ? '#d97706' : '#059669' }}>
+            {escalatedRequests.length}
+          </div>
+        </div>
+        <div className="card" style={{ padding: '15px 18px' }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: '#64748b' }}>AWAITING VERIFICATION</div>
+          <div style={{ fontSize: 24, fontWeight: 800, marginTop: 4, color: '#e11d48' }}>
+            {pendingVerifications}
+          </div>
+        </div>
+        <div className="card" style={{ padding: '15px 18px' }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: '#64748b' }}>COMPLETED DONATIONS</div>
+          <div style={{ fontSize: 24, fontWeight: 800, marginTop: 4, color: '#059669' }}>
+            {completedCount}
+          </div>
+        </div>
+        <div className="card" style={{ padding: '15px 18px' }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: '#64748b' }}>MANAGED ACCOUNTS</div>
+          <div style={{ fontSize: 24, fontWeight: 800, marginTop: 4, color: '#4f46e5' }}>
+            {adminUsers.length}
+          </div>
+        </div>
+      </div>
+
       {/* Escalations Queue */}
       <div className="card" style={{ borderColor: escalatedRequests.length > 0 ? '#fcd34d' : undefined }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>

@@ -481,15 +481,16 @@ export default function App() {
         {/* Topbar */}
         <header className="topbar">
           <div>
-            <div style={{ fontWeight: 800, fontSize: 17 }}>
+            <div style={{ fontWeight: 800, fontSize: 17, letterSpacing: '-0.01em' }}>
               {activeTab === 'command' && 'Emergency Matching Command Center'}
               {activeTab === 'donors' && 'Regional Blood Donor Registry'}
               {activeTab === 'donor' && 'Donor Response Inbox & Profile'}
               {activeTab === 'admin' && 'Hospital Administrator Control Console'}
               {activeTab === 'about' && 'BloodLink System Architecture & Credits'}
             </div>
-            <div style={{ fontSize: 12, color: '#64748b' }}>
-              Krishna District Medical Grid • Haversine Distance + Progressive Wave Engine
+            <div style={{ fontSize: 12, color: '#64748b', display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
+              <span className="live-dot" />
+              <span>Live Clinical Grid • Krishna District • Haversine + Progressive Wave Engine</span>
             </div>
           </div>
 
@@ -600,6 +601,41 @@ export default function App() {
                 </div>
               </div>
 
+              {/* Blood Group Readiness Strip */}
+              {stats?.bloodGroupDistribution?.length > 0 && (
+                <div className="card" style={{ padding: '14px 18px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
+                    <span style={{ fontSize: 11.5, fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Regional Blood Group Readiness (Available / Registered)
+                    </span>
+                    <span style={{ fontSize: 11.5, color: '#64748b' }}>
+                      Live verified pool across Krishna District
+                    </span>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(105px, 1fr))', gap: 8 }}>
+                    {stats.bloodGroupDistribution.map((bg) => (
+                      <div
+                        key={bg.bloodGroup}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          padding: '7px 10px',
+                          borderRadius: 9,
+                          background: bg.ready > 0 ? '#f8fafc' : '#fff1f2',
+                          border: `1px solid ${bg.ready > 0 ? '#e2e8f0' : '#fecdd3'}`,
+                        }}
+                      >
+                        <span className="blood-pill" style={{ minWidth: 34, height: 26, fontSize: 12 }}>{bg.bloodGroup}</span>
+                        <span className="mono" style={{ fontSize: 12.5, fontWeight: 700, color: bg.ready > 0 ? '#059669' : '#be123c' }}>
+                          {bg.ready}/{bg.total}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {demoRunning && (
                 <div
                   style={{
@@ -640,24 +676,28 @@ export default function App() {
                     </button>
                   </div>
 
-                  <div style={{ display: 'grid', gap: 10, maxHeight: 420, overflowY: 'auto', paddingRight: 2 }}>
+                  <div style={{ display: 'grid', gap: 10, maxHeight: 465, overflowY: 'auto', paddingRight: 2 }}>
                     {requests.map((r) => {
                       const isSel = selectedRequest?.id === r.id;
+                      const pct = Math.min(100, Math.round(((r.units_fulfilled || 0) / Math.max(1, r.units_required)) * 100));
+                      const urgencyColor =
+                        r.urgency === 'CRITICAL' ? '#e11d48' : r.urgency === 'URGENT' ? '#f59e0b' : '#4f46e5';
                       return (
                         <div
                           key={r.id}
                           onClick={() => handleSelectRequest(r.id)}
                           style={{
                             border: `1.5px solid ${isSel ? '#e11d48' : '#e2e8f0'}`,
+                            borderLeft: `4px solid ${urgencyColor}`,
                             background: isSel ? '#fff1f2' : '#ffffff',
-                            borderRadius: 12,
+                            borderRadius: 11,
                             padding: 13,
                             cursor: 'pointer',
                             transition: 'all 0.14s ease',
                           }}
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                               <span className="blood-pill">{r.blood_group}</span>
                               <div>
                                 <div style={{ fontWeight: 700, fontSize: 14 }}>{r.patient_name}</div>
@@ -666,16 +706,26 @@ export default function App() {
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
                               {statusBadge(r.status)}
-                              <span style={{ fontSize: 11, fontWeight: 700, color: r.urgency === 'CRITICAL' ? '#be123c' : '#475569' }}>
+                              <span className="tabular" style={{ fontSize: 11, fontWeight: 700, color: r.urgency === 'CRITICAL' ? '#be123c' : '#475569' }}>
                                 {r.urgency} • {r.units_fulfilled}/{r.units_required} units
                               </span>
                             </div>
                           </div>
 
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, fontSize: 12, color: '#475569' }}>
+                          <div className="progress-track" style={{ marginTop: 9, height: 5 }}>
+                            <div
+                              className="progress-fill"
+                              style={{
+                                width: `${pct}%`,
+                                background: r.status === 'FULFILLED' ? '#10b981' : urgencyColor,
+                              }}
+                            />
+                          </div>
+
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, fontSize: 12, color: '#475569' }}>
                             <span>
                               Radius: <strong className="mono">{r.current_radius_km} km</strong> • Notified:{' '}
-                              <strong>{r.notifications?.length || 0}</strong>
+                              <strong className="tabular">{r.notifications?.length || 0}</strong>
                             </span>
                             <span style={{ color: '#e11d48', fontWeight: 600 }}>
                               {isSel ? 'Inspecting on Radar ●' : 'Click to Inspect →'}
@@ -750,9 +800,21 @@ export default function App() {
                                 </div>
                               </div>
                             </td>
-                            <td className="mono" style={{ fontSize: 12, color: '#475569' }}>
-                              {c.scoreBreakdown.distanceScore} / {c.scoreBreakdown.compatibilityScore} /{' '}
-                              {c.scoreBreakdown.reliabilityScore} / {c.scoreBreakdown.readinessScore}
+                            <td>
+                              <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                                <span className="badge badge-indigo mono" title="Distance Score (max 40)">
+                                  D {c.scoreBreakdown.distanceScore}
+                                </span>
+                                <span className="badge badge-crimson mono" title="Compatibility Score (max 25)">
+                                  C {c.scoreBreakdown.compatibilityScore}
+                                </span>
+                                <span className="badge badge-emerald mono" title="Reliability Score (max 20)">
+                                  R {c.scoreBreakdown.reliabilityScore}
+                                </span>
+                                <span className="badge badge-amber mono" title="Readiness & Urgency (max 15)">
+                                  S {c.scoreBreakdown.readinessScore}
+                                </span>
+                              </div>
                             </td>
                             <td>
                               {c.notificationStatus ? (

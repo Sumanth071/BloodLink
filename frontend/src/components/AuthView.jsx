@@ -236,30 +236,33 @@ export default function AuthView({ onAuthenticated }) {
                 className="btn btn-primary btn-sm"
                 onClick={() => handleDemoLogin('ADMIN')}
                 disabled={loading}
-                style={{ flexDirection: 'column', padding: '10px 8px', gap: 4 }}
+                style={{ flexDirection: 'column', padding: '10px 8px', gap: 3 }}
               >
                 <ShieldAlert size={16} />
                 <span>Hospital Admin</span>
+                <span style={{ fontSize: 10, opacity: 0.85, fontWeight: 500 }}>Console & Verify</span>
               </button>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={() => handleDemoLogin('REQUESTER')}
                 disabled={loading}
-                style={{ flexDirection: 'column', padding: '10px 8px', gap: 4, background: '#fff' }}
+                style={{ flexDirection: 'column', padding: '10px 8px', gap: 3, background: '#fff' }}
               >
                 <HeartPulse size={16} color="#e11d48" />
                 <span>Requester</span>
+                <span style={{ fontSize: 10, color: '#64748b', fontWeight: 500 }}>Raise & Track</span>
               </button>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={() => handleDemoLogin('DONOR')}
                 disabled={loading}
-                style={{ flexDirection: 'column', padding: '10px 8px', gap: 4, background: '#fff' }}
+                style={{ flexDirection: 'column', padding: '10px 8px', gap: 3, background: '#fff' }}
               >
                 <UserCheck size={16} color="#059669" />
                 <span>Donor (O-)</span>
+                <span style={{ fontSize: 10, color: '#64748b', fontWeight: 500 }}>Inbox & Profile</span>
               </button>
             </div>
           </div>
